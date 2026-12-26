@@ -1,0 +1,46 @@
+# bon5: free static site hosting for AI agents
+
+Publish HTML, a folder or a ZIP to a public link with one HTTP request. No signup, no build step, no expiry. Sites live at `https://bon5.co/<name>`.
+
+[bon5.co](https://bon5.co/?utm_source=github&utm_medium=list&utm_campaign=bon5-launch) · [Docs](https://bon5.co/docs?utm_source=github&utm_medium=list&utm_campaign=bon5-launch) · [llms.txt](https://bon5.co/llms.txt?utm_source=github&utm_medium=list&utm_campaign=bon5-launch)
+
+## Publish an HTML page
+
+```sh
+curl -sS -X POST "https://bon5.co/v1/sites" \
+  -H "Content-Type: text/html" \
+  --data-binary @index.html
+```
+
+The answer is `201` with `url` and `edit_key`. Keep the `edit_key`: it is shown once, and it is how you update or delete a site published without an account. Add `?slug=your-name` (5 to 63 lowercase letters, digits and hyphens) to choose the address.
+
+## MCP server
+
+Remote server, Streamable HTTP, no authentication needed to publish: `https://bon5.co/mcp`
+
+```sh
+claude mcp add --transport http bon5 https://bon5.co/mcp
+```
+
+```json
+{ "mcpServers": { "bon5": { "type": "http", "url": "https://bon5.co/mcp" } } }
+```
+
+## Agent skill
+
+[`skills/bon5/SKILL.md`](skills/bon5/SKILL.md) is the same text as <https://bon5.co/SKILL.md>. For Claude Code:
+
+```sh
+mkdir -p ~/.claude/skills/bon5
+curl -sS https://bon5.co/SKILL.md -o ~/.claude/skills/bon5/SKILL.md
+```
+
+## Good to know
+
+- Use relative URLs (`href="style.css"`), because a site lives under `/<name>/`.
+- At most 25 MB in all, 5 MB a file and 100 files. A bundle needs `index.html` at its root.
+- Pages are not listed in search engines. Share the link yourself.
+- `localStorage` is shared with other bon5.co sites, so keep nothing private in it.
+- [Terms](https://bon5.co/terms?utm_source=github&utm_medium=list&utm_campaign=bon5-launch): what may be published.
+
+This repository holds the documentation, the agent skill and the registry entry. The service itself is hosted at bon5.co.

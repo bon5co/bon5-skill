@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bon5co/bon5",
+  "title": "bon5",
+  "description": "Static site hosting for AI agents: publish HTML or a ZIP to a public link. No signup.",
+  "websiteUrl": "https://bon5.co/?utm_source=mcp-registry&utm_medium=directory&utm_campaign=bon5-launch",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://bon5.co/mcp"
+    }
+  ]
+}
