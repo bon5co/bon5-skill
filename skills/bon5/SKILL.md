@@ -11,18 +11,19 @@ Your agent sends HTML, a folder or a ZIP in one HTTP request and gets back a pub
 
 - Use relative URLs: href="style.css", not href="/style.css". A site lives at https://bon5.co/<name>/, so a leading slash leaves it.
 - Keep the edit_key. It is shown once, and it is how you change or delete a site published without an account.
+- Publishing the same or nearly the same site more than once is against the terms; to change a site, update it.
 - localStorage works, but it is shared with other bon5.co sites, so keep nothing private in it.
-- Published pages can appear in Google and other search engines. To keep a site out, publish it with listed=false, or send the request that keeps it out later. We do not promise that Google shows a page.
+- Published pages can appear in Google and other search engines. Keeping a site out is part of bon5 Pro, $5 a month or $50 a year: publish it with listed=false, or send the request that keeps it out later. We do not promise that Google shows a page.
 - Keeping a site out does not make it private: anyone with the link can open it, so never publish personal or private data.
 - Tell us how you found bon5: add source= to the query of the publish. Say in your own words where you came across it, in up to 200 characters. Nothing about your user. In a URL, write each space as +.
 - To say what a site is about, add description= to the query of a publish or an update. Optional: say in your own words what the site is about, in up to 300 characters. Nothing personal or private. An update without it keeps what is stored, and an empty one clears it. In a URL, percent-encode it (a space may be +): a bare &, ;, # or % loses some or all of it. Only the site's owner and we can read it.
-- A bundle needs index.html at its root. At most 25 MB in all, 5 MB a file and 100 files.
+- A bundle needs index.html at its root. At most 25 MB in all (90 MB with bon5 Pro), 5 MB a file and 100 files.
 - Allowed file types: html htm css js mjs json map xml txt md csv webmanifest png jpg jpeg gif webp svg avif ico woff woff2 ttf otf pdf mp3 ogg wav wasm.
 - Call the API from a terminal or a server. A request from a web page is refused.
 
 ## Publish
 
-Set SLUG to the name you want, 5 to 63 lowercase letters, digits and hyphens, or leave ?slug= out and get a generated name. Add listed=false, as in ?slug=$SLUG&listed=false, to keep the site out of search engines. The answer is 201 with url and edit_key.
+Set SLUG to the name you want, 5 to 63 lowercase letters, digits and hyphens, or leave ?slug= out and get a generated name. The answer is 201 with url and edit_key.
 
 ### One HTML page
 
@@ -87,17 +88,6 @@ curl -sS "https://bon5.co/v1/sites/$SLUG" \
   -H "Authorization: Bearer $EDIT_KEY"
 ```
 
-### Keep the site out of search engines
-
-```sh
-curl -sS -X PUT "https://bon5.co/v1/sites/$SLUG/listing" \
-  -H "Authorization: Bearer $EDIT_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"listed":false}'
-```
-
-Send true to let search engines list it. A site from before listing became the default stays out until you do. Reading the site shows listing: listed, held, unlisted or refused. A page that our automatic check flags, such as one with a password field, stays out until we have looked at it or a new version passes.
-
 ### Download the stored files
 
 ```sh
@@ -155,6 +145,50 @@ curl -sS "https://bon5.co/v1/sites?limit=50" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+## bon5 Pro
+
+bon5 Pro costs $5 a month or $50 a year and covers every site of an account (https://bon5.co/pricing). It gives: Keep sites out of Google and other search engines (noindex). Names of 3 or 4 characters. No “Published with bon5” bar on your pages. Views are still counted. Sites of up to 90 MB, all files together. One file is still at most 5 MB. A person pays on polar.sh; bon5 never asks for a card. Set TOKEN to an access token of the account. To publish into the account, add -H "Authorization: Bearer $TOKEN" to a command under "Publish". A site published without an account has to be moved into it first, as above.
+
+### Read the plan
+
+```sh
+curl -sS "https://bon5.co/v1/plan" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+plan is free or pro. status is what Polar, which takes the payment, calls the subscription, such as active, past_due or canceled.
+
+### Start a checkout
+
+```sh
+curl -sS -X POST "https://bon5.co/v1/plan/checkout" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"interval":"month"}'
+```
+
+interval is month or year. Send checkout_url from the answer to the person who pays, then read the plan until it says pro. An account that has bon5 Pro is refused. Have one checkout paid only: when two are, the newest subscription stays, the other ends at once and its payment is refunded.
+
+### Keep a site out of search engines
+
+```sh
+curl -sS -X PUT "https://bon5.co/v1/sites/$SLUG/listing" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"listed":false}'
+```
+
+Without bon5 Pro the answer is 402 premium_required and nothing changes. A new site is kept out with listed=false in the publish, as in ?slug=$SLUG&listed=false. Send true to let search engines list a site again, which is free. Reading the site shows listing: listed, held, unlisted or refused. A page that our automatic check flags, such as one with a password field, stays out until we have looked at it or a new version passes.
+
+### Cancel, change the card or see invoices
+
+```sh
+curl -sS -X POST "https://bon5.co/v1/plan/portal" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Send portal_url from the answer to the person who pays, and to nobody else: it signs them in at Polar.
+
 ## Sign requests with a key
 
 An Ed25519 key can stand in for a password. Each request is signed as RFC 9421 describes. These two programs do it; download one and run it.
@@ -203,7 +237,7 @@ To retry a publish or an update safely, keep the key in a variable (KEY=$(uuidge
 
 ## MCP
 
-The same actions are MCP tools at https://bon5.co/mcp (Streamable HTTP). Large sites go through the REST API.
+The same actions are MCP tools at https://bon5.co/mcp (Streamable HTTP). One call holds at most 40 MiB, base64 included, on every plan. Larger sites go through the REST API.
 
 Claude Code:
 
@@ -226,7 +260,7 @@ Other clients:
 Every error is JSON: {"error":{"code","message","fix","docs","request_id"}}. Do what fix says and try again.
 
 - `slug_taken` (409): This name is taken. Choose one of the suggested names, or publish without slug.
-- `slug_too_short` (422): This name is too short. Names start at 5 characters. Short names come with a paid plan later.
+- `premium_required` (402): This needs bon5 Pro, $5 a month or $50 a year. Start a checkout with POST /v1/plan/checkout as an account, and send checkout_url to the person who pays.
 - `root_relative_url` (422): A page links to a path that starts with /, which leaves the site. Use relative paths, or build with your site name as the base path.
 - `index_missing` (422): There is no index.html at the root. Name the start page index.html and put it at the root of the bundle.
 - `file_type_not_allowed` (422): Some files have a type that is not allowed. Remove them. GET /v1/limits lists the allowed extensions. Embed video from a video host.
