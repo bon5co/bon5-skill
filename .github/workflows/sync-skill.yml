@@ -1,0 +1,27 @@
+name: Copy the skill from bon5.co
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the live skill
+        run: |
+          curl -sSf --retry 3 https://bon5.co/SKILL.md -o live.md
+          # An error page or a cut answer must not replace the skill.
+          test "$(sed -n 1p live.md)" = "---"
+          test "$(sed -n 2p live.md)" = "name: bon5"
+          test "$(wc -c < live.md)" -gt 2000
+          mv live.md skills/bon5/SKILL.md
+      - name: Commit when it changed
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Copy the skill from bon5.co"
+          git push
