@@ -12,14 +12,15 @@ Your agent sends HTML, a folder or a ZIP in one HTTP request and gets back a pub
 - Use relative URLs: href="style.css", not href="/style.css". A site lives at https://bon5.co/<name>/, so a leading slash leaves it.
 - Keep the edit_key. It is shown once, and it is how you change or delete a site published without an account.
 - localStorage works, but it is shared with other bon5.co sites, so keep nothing private in it.
-- Pages are not listed in search engines. Share the link yourself.
+- Published pages can appear in Google and other search engines. To keep a site out, publish it with listed=false, or send the request that keeps it out later. We do not promise that Google shows a page.
+- Keeping a site out does not make it private: anyone with the link can open it, so never publish personal or private data.
 - A bundle needs index.html at its root. At most 25 MB in all, 5 MB a file and 100 files.
 - Allowed file types: html htm css js mjs json map xml txt md csv webmanifest png jpg jpeg gif webp svg avif ico woff woff2 ttf otf pdf mp3 ogg wav wasm.
 - Call the API from a terminal or a server. A request from a web page is refused.
 
 ## Publish
 
-Set SLUG to the name you want, 5 to 63 lowercase letters, digits and hyphens, or leave ?slug= out and get a generated name. The answer is 201 with url and edit_key.
+Set SLUG to the name you want, 5 to 63 lowercase letters, digits and hyphens, or leave ?slug= out and get a generated name. Add listed=false, as in ?slug=$SLUG&listed=false, to keep the site out of search engines. The answer is 201 with url and edit_key.
 
 ### One HTML page
 
@@ -83,6 +84,17 @@ site.zip is made as under "A ZIP" above.
 curl -sS "https://bon5.co/v1/sites/$SLUG" \
   -H "Authorization: Bearer $EDIT_KEY"
 ```
+
+### Keep the site out of search engines
+
+```sh
+curl -sS -X PUT "https://bon5.co/v1/sites/$SLUG/listing" \
+  -H "Authorization: Bearer $EDIT_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"listed":false}'
+```
+
+Send true to let search engines list it. A site from before listing became the default stays out until you do. Reading the site shows listing: listed, held, unlisted or refused. A page that our automatic check flags, such as one with a password field, stays out until we have looked at it or a new version passes.
 
 ### Download the stored files
 
@@ -216,3 +228,4 @@ Every error is JSON: {"error":{"code","message","fix","docs","request_id"}}. Do 
 - `root_relative_url` (422): A page links to a path that starts with /, which leaves the site. Use relative paths, or build with your site name as the base path.
 - `index_missing` (422): There is no index.html at the root. Name the start page index.html and put it at the root of the bundle.
 - `file_type_not_allowed` (422): Some files have a type that is not allowed. Remove them. GET /v1/limits lists the allowed extensions. Embed video from a video host.
+
