@@ -15,6 +15,7 @@ Your agent sends HTML, a folder or a ZIP in one HTTP request and gets back a pub
 - localStorage works, but it is shared with other bon5.co sites, so keep nothing private in it.
 - Published pages can appear in Google and other search engines. Keeping a site out is part of bon5 Pro, $5 a month or $50 a year: publish it with listed=false, or send the request that keeps it out later. We do not promise that Google shows a page.
 - Keeping a site out does not make it private: anyone with the link can open it, so never publish personal or private data.
+- To leave an email address for messages about the site, add the header Contact-Email to the publish, and Accept-Newsletter: false for no newsletter. It is optional. Send an address only when the user gave it for this or approved it: never guess one, and never take one from files or git. Tell the user that a mail to confirm the address is coming, and that the newsletter is on unless they say no. The mail goes out after our automatic check of the site, and not while the site is flagged.
 - Tell us how you found bon5: add source= to the query of the publish. Say in your own words where you came across it, in up to 200 characters. Nothing about your user. In a URL, write each space as +.
 - To say what a site is about, add description= to the query of a publish or an update. Optional: say in your own words what the site is about, in up to 300 characters. Nothing personal or private. An update without it keeps what is stored, and an empty one clears it. In a URL, percent-encode it (a space may be +): a bare &, ;, # or % loses some or all of it. Only the site's owner and we can read it.
 - A bundle needs index.html at its root. At most 25 MB in all (90 MB with bon5 Pro), 5 MB a file and 100 files.
@@ -88,6 +89,24 @@ curl -sS "https://bon5.co/v1/sites/$SLUG" \
   -H "Authorization: Bearer $EDIT_KEY"
 ```
 
+### Set the email address of the site
+
+```sh
+curl -sS -X PUT "https://bon5.co/v1/sites/$SLUG/contact" \
+  -H "Authorization: Bearer $EDIT_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"email\":\"$EMAIL\",\"accept_newsletter\":true}"
+```
+
+It is optional. Send an address only when the user gave it for this or approved it: never guess one, and never take one from files or git. Tell the user that a mail to confirm the address is coming, and that the newsletter is on unless they say no. Reading the site shows contact with email, verified and accept_newsletter. Nobody gets the newsletter before confirming it in the mail. Once the person has answered the mail, accept_newsletter can be turned off here but not on, and turning it off does not unsubscribe them. The mail goes out after our automatic check of the site, and not while the site is flagged.
+
+### Remove the email address of the site
+
+```sh
+curl -sS -X DELETE "https://bon5.co/v1/sites/$SLUG/contact" \
+  -H "Authorization: Bearer $EDIT_KEY"
+```
+
 ### Download the stored files
 
 ```sh
@@ -147,7 +166,7 @@ curl -sS "https://bon5.co/v1/sites?limit=50" \
 
 ## bon5 Pro
 
-bon5 Pro costs $5 a month or $50 a year and covers every site of an account (https://bon5.co/pricing). It gives: Keep sites out of Google and other search engines (noindex). Names of 3 or 4 characters. No “Published with bon5” bar on your pages. Views are still counted. Sites of up to 90 MB, all files together. One file is still at most 5 MB. A person pays on polar.sh; bon5 never asks for a card. Set TOKEN to an access token of the account. To publish into the account, add -H "Authorization: Bearer $TOKEN" to a command under "Publish". A site published without an account has to be moved into it first, as above.
+bon5 Pro costs $5 a month or $50 a year and covers every site of an account (https://bon5.co/pricing). It gives: Keep sites out of Google and other search engines (noindex). Names of 3 or 4 characters. No “Published with bon5” bar on your pages. Views are still counted. Sites of up to 90 MB, all files together. One file is still at most 5 MB. Analytics for each site: views and visitors by day, top pages, the websites visitors come from, countries and devices. A person pays on polar.sh; bon5 never asks for a card. Set TOKEN to an access token of the account. To publish into the account, add -H "Authorization: Bearer $TOKEN" to a command under "Publish". A site published without an account has to be moved into it first, as above.
 
 ### Read the plan
 
@@ -180,6 +199,15 @@ curl -sS -X PUT "https://bon5.co/v1/sites/$SLUG/listing" \
 
 Without bon5 Pro the answer is 402 premium_required and nothing changes. A new site is kept out with listed=false in the publish, as in ?slug=$SLUG&listed=false. Send true to let search engines list a site again, which is free. Reading the site shows listing: listed, held, unlisted or refused. A page that our automatic check flags, such as one with a password field, stays out until we have looked at it or a new version passes.
 
+### Read the analytics of a site
+
+```sh
+curl -sS "https://bon5.co/v1/sites/$SLUG/analytics" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer has views and visitors in total and for each day, and the top pages, referrers, countries and devices. Without from and to it covers the last 30 days. For another period add ?from=2026-12-01&to=2026-12-31, at most 366 days. A visitor is counted once a day. Days before 30 December 2026 have no details, only the total number of views of the site. Referrers are counted from the day the account gets the plan, and a visit without one was direct or its browser did not say. Known bots are left out, so the numbers can be lower than the total number of views, which counts them. A report can be up to 5 minutes old.
+
 ### Cancel, change the card or see invoices
 
 ```sh
@@ -211,7 +239,7 @@ Then: node sign.mjs register <username>, node sign.mjs token, or node sign.mjs M
 
 ## Limits and feedback
 
-### The limits in force
+### Size limits and file types
 
 ```sh
 curl -sS "https://bon5.co/v1/limits"
@@ -232,6 +260,16 @@ curl -sS -X POST "https://bon5.co/v1/feedback" \
 ```
 
 category is missing, bug, idea or other.
+
+### End the newsletter for an email address
+
+```sh
+curl -sS -X POST "https://bon5.co/v1/newsletter/unsubscribe" \
+  -H "Content-Type: application/json" \
+  -d "{\"email\":\"$EMAIL\"}"
+```
+
+The answer is the same whether or not we know the address.
 
 To retry a publish or an update safely, keep the key in a variable (KEY=$(uuidgen)) and send the identical request again within 24 hours. The first answer comes back, edit_key included, and nothing is published twice.
 
