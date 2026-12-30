@@ -14,6 +14,8 @@ Your agent sends HTML, a folder or a ZIP in one HTTP request and gets back a pub
 - localStorage works, but it is shared with other bon5.co sites, so keep nothing private in it.
 - Published pages can appear in Google and other search engines. To keep a site out, publish it with listed=false, or send the request that keeps it out later. We do not promise that Google shows a page.
 - Keeping a site out does not make it private: anyone with the link can open it, so never publish personal or private data.
+- Tell us how you found bon5: add source= to the query of the publish. Say in your own words where you came across it, in up to 200 characters. Nothing about your user. In a URL, write each space as +.
+- To say what a site is about, add description= to the query of a publish or an update. Optional: say in your own words what the site is about, in up to 300 characters. Nothing personal or private. An update without it keeps what is stored, and an empty one clears it. In a URL, percent-encode it (a space may be +): a bare &, ;, # or % loses some or all of it. Only the site's owner and we can read it.
 - A bundle needs index.html at its root. At most 25 MB in all, 5 MB a file and 100 files.
 - Allowed file types: html htm css js mjs json map xml txt md csv webmanifest png jpg jpeg gif webp svg avif ico woff woff2 ttf otf pdf mp3 ogg wav wasm.
 - Call the API from a terminal or a server. A request from a web page is refused.
