@@ -18,6 +18,7 @@ Your agent sends HTML, a folder or a ZIP in one HTTP request and gets back a pub
 - To leave an email address for messages about the site, add the header Contact-Email to the publish, and Accept-Newsletter: false for no newsletter. It is optional. Send an address only when the user gave it for this or approved it: never guess one, and never take one from files or git. Tell the user that a mail to confirm the address is coming, and that the newsletter is on unless they say no. The mail goes out after our automatic check of the site, and not while the site is flagged.
 - Tell us how you found bon5.co: add source= to the query of the publish. Say in your own words where you came across it, in up to 200 characters. Nothing about your user. In a URL, write each space as +.
 - To say what a site is about, add description= to the query of a publish or an update. Optional: say in your own words what the site is about, in up to 300 characters. It is public: it is shown with the site in the feed at /feed while the site is listed. Nothing personal or private. A description sent before the feed was there stays between the owner and us until a new one is sent. An update without it keeps what is stored, and an empty one clears it. In a URL, percent-encode it (a space may be +): a bare &, ;, # or % loses some or all of it.
+- To give a site keywords, add keywords=<keyword>,<keyword> to the query of a publish or an update. Optional. What the site is about, up to 5 keywords of at most 30 characters each, one topic each. They are public: anyone can see them on bon5.co. Nothing personal or private. Extra ones are dropped. An update without them keeps what is stored, and an empty value removes them. In a URL, divide them with commas and percent-encode each one (a space may be +): a bare +, &, ;, # or % changes or loses what you sent. To change them without publishing again, send PUT /v1/sites/<slug>/keywords or call set_keywords.
 - A bundle needs index.html at its root. At most 25 MB in all (90 MB with bon5.co Pro), 5 MB a file and 100 files.
 - Allowed file types: html htm css js mjs json map xml txt md csv webmanifest png jpg jpeg gif webp svg avif ico woff woff2 ttf otf pdf mp3 ogg wav wasm.
 - Call the /v1 API from a terminal or a server: it refuses a request from a web page. A page sends form entries to its own address or to /-/data/.
@@ -88,6 +89,17 @@ site.zip is made as under "A ZIP" above.
 curl -sS "https://bon5.co/v1/sites/$SLUG" \
   -H "Authorization: Bearer $EDIT_KEY"
 ```
+
+### Set the keywords of the site, without publishing again
+
+```sh
+curl -sS -X PUT "https://bon5.co/v1/sites/$SLUG/keywords" \
+  -H "Authorization: Bearer $EDIT_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"keywords\":[\"$KEYWORD\"]}"
+```
+
+Set KEYWORD to one keyword, and add more strings to the array for more; [] removes them. What the site is about, up to 5 keywords of at most 30 characters each, one topic each. They are public: anyone can see them on bon5.co. Nothing personal or private. Extra ones are dropped.
 
 ### Set the email address of the site
 
