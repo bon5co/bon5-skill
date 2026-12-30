@@ -1,6 +1,6 @@
 ---
 name: bon5
-description: Publish static HTML, a folder or a ZIP to a public link with one HTTP request, then update or delete it. Use when the user asks to put a page or a small static site online or to share one by link.
+description: Publish static HTML, a folder or a ZIP to a public link with one HTTP request, then update or delete it, and read what visitors send with its forms. Use when the user asks to put a page or a small static site online, to share one by link, or to collect sign-ups, bookings or other form entries without a backend.
 ---
 
 # Publish with bon5.co
@@ -20,7 +20,7 @@ Your agent sends HTML, a folder or a ZIP in one HTTP request and gets back a pub
 - To say what a site is about, add description= to the query of a publish or an update. Optional: say in your own words what the site is about, in up to 300 characters. Nothing personal or private. An update without it keeps what is stored, and an empty one clears it. In a URL, percent-encode it (a space may be +): a bare &, ;, # or % loses some or all of it. Only the site's owner and we can read it.
 - A bundle needs index.html at its root. At most 25 MB in all (90 MB with bon5.co Pro), 5 MB a file and 100 files.
 - Allowed file types: html htm css js mjs json map xml txt md csv webmanifest png jpg jpeg gif webp svg avif ico woff woff2 ttf otf pdf mp3 ogg wav wasm.
-- Call the API from a terminal or a server. A request from a web page is refused.
+- Call the /v1 API from a terminal or a server: it refuses a request from a web page. A page sends form entries to its own address or to /-/data/.
 
 ## Publish
 
@@ -124,6 +124,171 @@ curl -sS -X DELETE "https://bon5.co/v1/sites/$SLUG" \
 
 The name stays yours: an update with the same credential brings the site back.
 
+## Forms and saved data
+
+A form on your page works with no setup. Write <form method="post"> with no action, publish, and read what visitors send. In the commands, set SLUG to the name of the site and EDIT_KEY to its edit_key, or send an access token of the account that owns it.
+
+### A form that works
+
+Save this as index.html and publish it. Every field with a name is stored. The hidden field _form names the collection, here bookings. A visitor who presses Book sees a bon5.co page that says the message was sent, with a link back to your site.
+
+index.html:
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme menu: book a table</title>
+<h1>Book a table</h1>
+<form method="post">
+  <input type="hidden" name="_form" value="bookings">
+  <p><label>Name <input name="name" required></label></p>
+  <p><label>Email <input name="email" type="email" required></label></p>
+  <p><label>Day <input name="day" type="date" required></label></p>
+  <p hidden><label>Leave empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+  <button>Book</button>
+</form>
+<p>Acme Cafe gets your name, email address and day, to hold your table.</p>
+```
+
+### Read the entries
+
+A collection is a named list of one site. Entries come newest first, 50 a page and at most 100. Send next_cursor as cursor for the next page.
+
+#### List the collections
+
+```sh
+curl -sS "https://bon5.co/v1/sites/$SLUG/data" \
+  -H "Authorization: Bearer $EDIT_KEY"
+```
+
+#### Read a collection
+
+```sh
+curl -sS "https://bon5.co/v1/sites/$SLUG/data/bookings?limit=50" \
+  -H "Authorization: Bearer $EDIT_KEY"
+```
+
+### Download a CSV file
+
+A spreadsheet opens it. The columns are id, created_at and locked, then one for each field name. A cell that a spreadsheet could read as a formula starts with a quote.
+
+#### Entries as CSV
+
+```sh
+curl -sS "https://bon5.co/v1/sites/$SLUG/data/bookings?format=csv" \
+  -H "Authorization: Bearer $EDIT_KEY" \
+  -o bookings.csv
+```
+
+### _next, _form and _gotcha
+
+A field whose name starts with _ is an instruction. It is never stored.
+
+- _form names the collection: 1 to 40 lowercase letters, digits and hyphens, the first a letter. Without it the name is form. A site has up to 10.
+- _next is where the visitor goes after sending: a page of your site, such as thanks.html. Without it, or with an address outside your site, they see the bon5.co page.
+- _gotcha is a field that people never see. Filled in means a robot: the answer looks like success and nothing is stored.
+- A file in a form is not stored. Its field holds (file not stored: name).
+
+Go to your own page after sending:
+
+```html
+<input type="hidden" name="_next" value="thanks.html">
+```
+
+### Send from a script
+
+A script posts one flat JSON object to /-/data/SLUG/COLLECTION and gets 201 with id and created_at. No credential goes into a page. Never put an edit_key or a token there. Values are text, numbers, true, false or null. A nested value is refused with 422.
+
+Send the form without leaving the page:
+
+```html
+<script>
+document.querySelector("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const slug = location.pathname.split("/")[1];
+  const answer = await fetch("/-/data/" + slug + "/bookings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.fromEntries(new FormData(event.target))),
+  });
+  event.target.replaceWith(answer.ok ? "Thank you." : "Not sent. Please try again.");
+});
+</script>
+```
+
+#### The same request with curl
+
+```sh
+curl -sS -X POST "https://bon5.co/-/data/$SLUG/bookings" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ann","day":"2027-01-15"}'
+```
+
+### Show entries on a page
+
+Make a collection public and a page can read it: a guest book, a scoreboard. Anybody can read a public collection, and anybody can add to it. Keep nothing private in it. Put what you read into the page as text, never as HTML.
+
+A scoreboard:
+
+```html
+<ol id="scores"></ol>
+<script type="module">
+const slug = location.pathname.split("/")[1];
+const answer = await fetch("/-/data/" + slug + "/scores");
+const { entries } = await answer.json();
+for (const entry of entries) {
+  const line = document.createElement("li");
+  line.textContent = entry.fields.name + ": " + entry.fields.score;
+  document.getElementById("scores").append(line);
+}
+</script>
+```
+
+#### Make a collection public
+
+```sh
+curl -sS -X PUT "https://bon5.co/v1/sites/$SLUG/data/scores" \
+  -H "Authorization: Bearer $EDIT_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"read":"public"}'
+```
+
+#### Read a public collection, without a credential
+
+```sh
+curl -sS "https://bon5.co/-/data/$SLUG/scores"
+```
+
+### Delete entries
+
+Set ENTRY_ID to the id of an entry. Deleting a site or an account deletes its entries too. An update of the site keeps them.
+
+#### Delete one entry
+
+```sh
+curl -sS -X DELETE "https://bon5.co/v1/sites/$SLUG/data/bookings/$ENTRY_ID" \
+  -H "Authorization: Bearer $EDIT_KEY"
+```
+
+#### Delete a collection
+
+```sh
+curl -sS -X DELETE "https://bon5.co/v1/sites/$SLUG/data/bookings" \
+  -H "Authorization: Bearer $EDIT_KEY"
+```
+
+### What is free, and what Pro adds
+
+A free site opens the first 50 entries of each calendar month (UTC). Later ones are kept, locked: whoever sends one gets the same answer as before, a page that reads a public collection does not show it, and your reads show how many there are. bon5.co Pro opens them. With it there is no monthly limit within fair use, and each new entry is mailed to the confirmed contact email of the site. When bon5.co Pro ends, entries that are open stay open.
+
+- An entry has at most 50 fields, a name of 1 to 64 characters, and 16 kB of names and values.
+- A site holds 10,000 entries, 100,000 with bon5.co Pro. A full site answers 409 collection_full. Nothing is dropped to make room.
+
+### Before you collect anything
+
+Anybody can send an entry, so check what you read. Never collect passwords or card numbers. Tell your visitors who gets what they send.
+
 ## Accounts
 
 An account is optional. It lets one credential control many sites. Set BON5_USER and BON5_PASSWORD (12 to 256 characters). A lost password cannot be recovered unless a key is registered.
@@ -166,7 +331,7 @@ curl -sS "https://bon5.co/v1/sites?limit=50" \
 
 ## bon5.co Pro
 
-bon5.co Pro costs $5 a month or $50 a year and covers every site of an account (https://bon5.co/pricing). It gives: Keep sites out of Google and other search engines (noindex). Names of 3 or 4 characters. No “Published with bon5.co” bar on your pages. Views are still counted. Sites of up to 90 MB, all files together. One file is still at most 5 MB. Analytics for each site: views and visitors by day, top pages, the websites visitors come from, countries and devices. A person pays on polar.sh; bon5.co never asks for a card. Set TOKEN to an access token of the account. To publish into the account, add -H "Authorization: Bearer $TOKEN" to a command under "Publish". A site published without an account has to be moved into it first, as above.
+bon5.co Pro costs $5 a month or $50 a year and covers every site of an account (https://bon5.co/pricing). It gives: Keep sites out of Google and other search engines (noindex). Names of 3 or 4 characters. No “Published with bon5.co” bar on your pages. Views are still counted. Sites of up to 90 MB, all files together. One file is still at most 5 MB. Analytics for each site: views and visitors by day, top pages, the websites visitors come from, countries and devices. Form entries with no monthly limit within fair use, and each new one mailed to the confirmed contact email of the site. A person pays on polar.sh; bon5.co never asks for a card. Set TOKEN to an access token of the account. To publish into the account, add -H "Authorization: Bearer $TOKEN" to a command under "Publish". A site published without an account has to be moved into it first, as above.
 
 ### Read the plan
 
