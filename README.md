@@ -39,7 +39,8 @@ curl -sS https://bon5.co/SKILL.md -o ~/.claude/skills/bon5/SKILL.md
 
 - Use relative URLs (`href="style.css"`), because a site lives under `/<name>/`.
 - At most 25 MB in all, 5 MB a file and 100 files. A bundle needs `index.html` at its root.
-- Pages are not listed in search engines. Share the link yourself.
+- Published pages can appear in Google and other search engines. To keep a site out, publish it with `listed=false`. We do not promise that Google shows a page.
+- Keeping a site out does not make it private: anyone with the link can open it, so never publish personal or private data.
 - `localStorage` is shared with other bon5.co sites, so keep nothing private in it.
 - [Terms](https://bon5.co/terms?utm_source=github&utm_medium=list&utm_campaign=bon5-launch): what may be published.
 
