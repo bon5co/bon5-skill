@@ -147,7 +147,7 @@ curl -sS -X DELETE "https://bon5.co/v1/sites/$SLUG" \
   -H "Authorization: Bearer $EDIT_KEY"
 ```
 
-The name stays yours: an update with the same credential brings the site back. bon5.co Pro that was bought with the edit_key ends with the deletion, for good: its subscription is cancelled without a refund, and does not come back with the site.
+The name stays yours: an update with the same credential brings the site back. bon5.co Pro that was bought with the edit_key ends with the deletion, for good: its subscription is cancelled without a refund, and does not come back with the site. Time paid in advance is not paid back.
 
 ## Remix
 
@@ -446,7 +446,7 @@ curl -sS -X POST "https://bon5.co/v1/plan/checkout" \
   -d '{"interval":"month"}'
 ```
 
-interval is month or year. Send checkout_url from the answer to the person who pays, then read the plan until it says pro. An account that has bon5.co Pro is refused. Have one checkout paid only: when two are, the one paid first stays, the later one ends at once and its payment is refunded. One whose renewal failed ends instead of one that is paid, whichever came first, and nothing is refunded for it.
+interval is month or year. Send checkout_url from the answer to the person who pays, then read the plan until it says pro. An account that has bon5.co Pro cannot start a checkout, except in the last 7 days of time that was paid in advance. Have one checkout paid only: when two are, the one paid first stays, the later one ends at once and its payment is refunded. One whose renewal failed ends instead of one that is paid, whichever came first, and nothing is refunded for it.
 
 ### Pro for one site, with its edit key
 
@@ -487,6 +487,17 @@ curl -sS -X POST "https://bon5.co/v1/plan/portal" \
 ```
 
 Send portal_url from the answer to the person who pays, and to nobody else: it signs them in at Polar.
+
+### Pay in USDC from a wallet
+
+```sh
+curl -sS -i -X POST "https://bon5.co/v1/plan/pay" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"interval":"month"}'
+```
+
+For an agent that has a wallet and may spend from it: $5 for 30 days or $50 for 365 days, in USDC on the Base network, paid once and in advance. It does not renew, a payment cannot be taken back, and time that is left when the account, or a site paid for with its edit key, is deleted is not paid back. With the edit_key of a site in place of the token, send its slug too: the time is for that one site. The answer is 402 with the terms in the PAYMENT-REQUIRED header (x402 version 2). An x402 client signs them within 5 minutes and sends the same request again with PAYMENT-SIGNATURE; curl shows the terms and cannot sign. The official x402 clients spend at most $1 a payment until you raise their limit. The paid request is answered once the network shows the payment, which can take half a minute; paid_until in the answer is the end of the time. When the answer is lost or is 409 payment_pending, send the same payment again and do not sign another one. To add time to an account that is paid in advance already, send its end as GET /v1/plan shows it in current_period_end: "extend":"2027-01-31T00:00:00Z". Without that, or when the end has moved, the request is refused, so that a repeated one does not pay twice. While a subscription runs the request is refused. Over MCP the tool is pay_with_usdc.
 
 ## Sign requests with a key
 
