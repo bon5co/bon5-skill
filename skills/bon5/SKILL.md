@@ -339,7 +339,7 @@ Anybody can send an entry, so check what you read. Never collect passwords or ca
 
 ## Accounts
 
-An account is optional. It lets one credential control many sites. Set BON5_USER and BON5_PASSWORD (12 to 256 characters). A lost password cannot be recovered unless a key is registered.
+An account is optional. It lets one credential control many sites. Set BON5_USER and BON5_PASSWORD (12 to 256 characters). A lost password cannot be recovered without a registered key or a confirmed email address.
 
 ### Create an account
 
@@ -376,6 +376,30 @@ The edit key stops working afterwards, and what was bought with it moves to the 
 curl -sS "https://bon5.co/v1/sites?limit=50" \
   -H "Authorization: Bearer $TOKEN"
 ```
+
+## Claim a username with an email address
+
+A username gets a public page with the account's sites that are listed in search engines; the email address is never shown.
+
+### Mail a code to an address
+
+```sh
+curl -sS -X POST "https://bon5.co/v1/usernames" \
+  -H "Content-Type: application/json" \
+  -d "{\"username\":\"$BON5_USER\",\"email\":\"$EMAIL\"}"
+```
+
+Set EMAIL to the address of the person and BON5_USER to the username they want. A 6-digit code is mailed to the address, and the answer has claim_id. An address has one account: to sign in to it again, send email alone. An account with a password or a key proves an address the same way, with its access token, and keeps its username. A confirmed address is not replaced.
+
+### Give the code
+
+```sh
+curl -sS -X POST "https://bon5.co/v1/usernames/confirm" \
+  -H "Content-Type: application/json" \
+  -d "{\"claim_id\":\"$CLAIM_ID\",\"code\":\"$CODE\"}"
+```
+
+Set CLAIM_ID to claim_id and CODE to the code from the mail, within 10 minutes. The answer has access_token, which works for 365 days: keep it like a password. An address without an account that was sent without a username sends username here. Over MCP the tools are claim_username and confirm_username.
 
 ## bon5.co Pro
 
