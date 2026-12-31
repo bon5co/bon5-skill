@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bon5",
+  "version": "1.0.0",
+  "description": "Publish static HTML, a folder or a ZIP to a public link on bon5.co, then update or delete it, and read what visitors send with its forms. No signup and no API key.",
+  "author": {
+    "name": "bon5.co",
+    "url": "https://bon5.co"
+  },
+  "homepage": "https://bon5.co/docs",
+  "repository": "https://github.com/bon5co/bon5-skill",
+  "license": "MIT",
+  "keywords": [
+    "static site hosting",
+    "publish html",
+    "website",
+    "hosting",
+    "deploy",
+    "share link",
+    "forms",
+    "mcp"
+  ]
+}

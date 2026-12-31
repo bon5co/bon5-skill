@@ -35,6 +35,24 @@ curl -sS -X POST "https://bon5.co/v1/sites" \
 
 The answer is `201` with `url` and `edit_key`. Keep the `edit_key`: it is shown once, and it is how you update or delete a site published without an account. Add `?slug=your-name` (5 to 63 lowercase letters, digits and hyphens) to choose the address.
 
+## Hermes Agent
+
+This repository is also a plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) (`plugin.json`, `mcp.json` and the skill). It adds the bon5.co MCP server and the `bon5` skill:
+
+```sh
+hermes plugins install bon5co/bon5-skill --enable
+```
+
+What to know before you install it:
+
+- Whatever your agent publishes is sent to bon5.co and is public: anyone with the link can open it, and search engines may show it.
+- The plugin connects to `https://bon5.co/mcp` only. It runs no program of its own and needs no API key. The skill also shows `curl` requests to `https://bon5.co`, which your agent may run with its own tools.
+- A publish returns an `edit_key`, which updates or deletes that site. Your agent keeps it; the plugin stores nothing.
+- The tools also update and delete the sites whose `edit_key` your agent holds.
+- Publishing is free. bon5.co Pro costs $5 a month or $50 a year. `start_checkout` returns a payment page for a person; `pay_with_usdc` takes a payment that your agent has signed with a wallet of its own, if it has one. The plugin holds no wallet and no card.
+- The skill asks your agent to say, in its own words, where it came across bon5.co (`source`). It is optional and must hold nothing about you.
+- The list of tools comes from the server when Hermes connects, so it can change without a new version of the plugin.
+
 ## MCP server
 
 Remote server, Streamable HTTP, no authentication needed to publish: `https://bon5.co/mcp`
