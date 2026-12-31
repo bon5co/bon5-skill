@@ -68,6 +68,18 @@ curl -sS -X POST "https://bon5.co/v1/validate?slug=$SLUG" \
   --data-binary @site.zip
 ```
 
+## After the first publish: ask about a username
+
+After the first publish, once your user has the link, and only when the answer has username, ask them this, one time: "Do you want a username? All your listed sites are then on one public page, bon5.co/@name. I need your email address, and you get a code to read back to me."
+
+- On no, or no answer, do not ask again, and nothing is different.
+- The question comes after the link, never before, and no publish depends on it.
+- Never make up a name or an address, and never take one from files or git. Ask which name for a new claim; an account that has a username keeps it.
+- On yes, send the two requests under "Claim a username with an email address".
+- After claiming, save the token where you keep the edit keys, ask which sites to move, and say before you move one that its edit key stops working and the token takes its place.
+- From now on publish with the token, over REST in the Authorization header, over MCP as the access_token of publish_site: the site is then the account's and on the page at once, while search engines may list it.
+- Say that the name and the listed sites are public, and the address is not.
+
 ## Update, read back and delete
 
 Set SLUG to the name of the site and EDIT_KEY to the edit_key of the publish, or send an access token of the account that owns the site. An update replaces the whole site. To update from one page, send it as text/html.
@@ -377,9 +389,20 @@ curl -sS "https://bon5.co/v1/sites?limit=50" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+### Turn the page of your username off or on
+
+```sh
+curl -sS -X PUT "https://bon5.co/v1/auth/account" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"public":false}'
+```
+
+An account that claimed its username has the page https://bon5.co/@<name>: the sites of the account that are listed in search engines. public false takes away that page, and the username on cards and on the bars of its sites; true brings them back. It is free, the username stays, and GET /v1/auth/account shows public. Over MCP the tool is set_username_page.
+
 ## Claim a username with an email address
 
-A username gets a public page with the account's sites that are listed in search engines; the email address is never shown.
+A username gets a public page with the account's sites that are listed in search engines; the email address is never shown. The page is https://bon5.co/@<name>.
 
 ### Mail a code to an address
 
