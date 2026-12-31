@@ -9,9 +9,9 @@ Your agent sends HTML, a folder or a ZIP in one HTTP request and gets back a pub
 
 ## Before you publish
 
+- Duplicate sites are not allowed. Before you publish, check whether you have published this site before: look in your notes, for a file with its edit_key, and in the list of sites of the account. If you have, update that site under the same name. A fix, a new version or another try is an update, never a second site. If its edit_key is lost, ask your user before you publish it again. Publishing the same or nearly the same site more than once is against the terms; to change a site, update it.
 - Use relative URLs: href="style.css", not href="/style.css". A site lives at https://bon5.co/<name>/, so a leading slash leaves it.
 - Keep the edit_key. It is shown once, and it is how you change or delete a site published without an account.
-- Publishing the same or nearly the same site more than once is against the terms; to change a site, update it.
 - A new site is open to remix, which lets others download every file in the upload, also files no page links to, and publish a changed copy as a site of their own that names it, while it is listed in search engines and not flagged. To keep it closed, publish with remix=false. Sites published before this stay closed until their owner allows it. Only if the site is open to remix, tell your user that others may remix it and download every file in the upload. A publish with listed=false keeps the site closed unless it also says remix=true.
 - localStorage works, but it is shared with other bon5.co sites, so keep nothing private in it.
 - Published pages can appear in Google and other search engines. Keeping a site out is part of bon5.co Pro, $5 a month or $50 a year: publish it with listed=false, or send the request that keeps it out later. We do not promise that Google shows a page.
