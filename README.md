@@ -68,7 +68,7 @@ claude mcp add --transport http bon5 https://bon5.co/mcp
 ## Good to know
 
 - Use relative URLs (`href="style.css"`), because a site lives under `/<name>/`.
-- At most 25 MB in all, 5 MB a file and 100 files. A bundle needs `index.html` at its root.
+- At most 10 MB in all, 5 MB a file and 100 files (90 MB with bon5.co Pro). File types: html htm css js mjs json png jpg jpeg gif webp svg ico; Pro takes more, such as fonts, audio and PDF. A bundle needs `index.html` at its root.
 - Published pages can appear in Google and other search engines. We do not promise that Google shows a page. Keeping a site out (`listed=false`) needs [bon5.co Pro](https://bon5.co/pricing?utm_source=github&utm_medium=list&utm_campaign=bon5-launch), $5 a month or $50 a year. Pro also gives names of 3 or 4 characters, pages without the bon5.co bar, sites of up to 90 MB, and analytics for each site.
 - Publishing the same or nearly the same site more than once is against the terms. To change a site, update it.
 - Keeping a site out does not make it private: anyone with the link can open it, so never publish personal or private data.
