@@ -423,7 +423,7 @@ curl -sS -X POST "https://bon5.co/v1/plan/checkout" \
   -d '{"interval":"month"}'
 ```
 
-interval is month or year. Send checkout_url from the answer to the person who pays, then read the plan until it says pro. An account that has bon5.co Pro is refused. Have one checkout paid only: when two are, the one paid first stays, the later one ends at once and its payment is refunded.
+interval is month or year. Send checkout_url from the answer to the person who pays, then read the plan until it says pro. An account that has bon5.co Pro is refused. Have one checkout paid only: when two are, the one paid first stays, the later one ends at once and its payment is refunded. One whose renewal failed ends instead of one that is paid, whichever came first, and nothing is refunded for it.
 
 ### Pro for one site, with its edit key
 
