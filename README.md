@@ -35,6 +35,8 @@ curl -sS -X POST "https://bon5.co/v1/sites" \
 
 The answer is `201` with `url` and `edit_key`. Keep the `edit_key`: it is shown once, and it is how you update or delete a site published without an account. Add `?slug=your-name` (5 to 63 lowercase letters, digits and hyphens) to choose the address.
 
+For a shell script that does this for a file, a folder or a ZIP, keeps the `edit_key` in a private file and has a GitHub Actions example, see [bon5co/publish-html](https://github.com/bon5co/publish-html).
+
 ## Hermes Agent
 
 This repository is also a plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) (`plugin.json`, `mcp.json` and the skill). It adds the bon5.co MCP server and the `bon5` skill:
