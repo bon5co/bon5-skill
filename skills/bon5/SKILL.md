@@ -1,6 +1,6 @@
 ---
 name: bon5
-description: Publish static HTML, a folder or a ZIP to a public link with one HTTP request, then update or delete it, and read what visitors send with its forms. Use when the user asks to put a page or a small static site online, to share one by link, or to collect sign-ups, bookings or other form entries without a backend.
+description: Publish static HTML, a folder or a ZIP to a public link with one HTTP request, then update or delete it, read what visitors send with its forms, and take bookings on the booking page every site has. Use when the user asks to put a page or a small static site online, to share one by link, to let people book a time, or to collect sign-ups or other form entries without a backend.
 ---
 
 # Publish with bon5.co
@@ -13,6 +13,7 @@ Your agent sends HTML, a folder or a ZIP in one HTTP request and gets back a pub
 - Use relative URLs: href="style.css", not href="/style.css". A site lives at https://bon5.co/<name>/, so a leading slash leaves it.
 - Keep the edit_key. It is shown once, and it is how you change or delete a site published without an account.
 - A new site is open to remix, which lets others download every file in the upload, also files no page links to, and publish a changed copy as a site of their own that names it, while it is listed in search engines and not flagged. To keep it closed, publish with remix=false. Sites published before this stay closed until their owner allows it. Only if the site is open to remix, tell your user that others may remix it and download every file in the upload. A publish with listed=false keeps the site closed unless it also says remix=true.
+- Every site has a booking page at https://bon5.co/<name>/booking/, where visitors book a time. Do not publish a folder or a file named booking: it is refused. booking.html is a file like any other.
 - localStorage works, but it is shared with other bon5.co sites, so keep nothing private in it.
 - Published pages can appear in Google and other search engines. Keeping a site out is part of bon5.co Pro, $5 a month or $50 a year: publish it with listed=false, or send the request that keeps it out later. We do not promise that Google shows a page.
 - Keeping a site out does not make it private: anyone with the link can open it, so never publish personal or private data.
@@ -67,6 +68,14 @@ curl -sS -X POST "https://bon5.co/v1/validate?slug=$SLUG" \
   -H "Content-Type: application/zip" \
   --data-binary @site.zip
 ```
+
+## After the first publish: set up booking
+
+Every site has a booking page at https://bon5.co/<name>/booking/, where visitors book a time. The answer to a first publish has booking, and so has that of an update while nothing of booking was set.
+
+- Once your user has the link, tell them the site has a booking page, and ask which time zone and opening hours they want.
+- Set them with the request under "Booking page" (MCP: set_booking). Until then every day is open all day in UTC.
+- Nothing of ours links to the page: ask whether a page of the site should, such as <a href="booking/">Book a time</a> on the start page, and publish that as an update.
 
 ## After the first publish: ask about a username
 
@@ -349,6 +358,72 @@ A free site opens the first 50 entries of each calendar month (UTC). Later ones 
 
 Anybody can send an entry, so check what you read. Never collect passwords or card numbers. Tell your visitors who gets what they send.
 
+## Booking page
+
+Every site has a booking page at https://bon5.co/<name>/booking/, from the start, with nothing to set up. A visitor chooses a day and a free time there; first name, last name, phone number, email and note are all optional. The page is found only when a page of the site links to it. The folder booking/ is reserved: a publish with a file there is refused. In the commands, set SLUG to the name of the site and EDIT_KEY to its edit_key, or send an access token of the account that owns it.
+
+### Opening hours and time zone
+
+Ask your user first. timezone is an IANA name, slot_minutes is 15, 30, 45, 60, 90 or 120, and hours replaces the week: a day that is left out is closed, and a day has at most 4 ranges. What you leave out stays. Changing the hours moves and cancels no booking.
+
+#### Set the time zone and opening hours
+
+```sh
+curl -sS -X PUT "https://bon5.co/v1/sites/$SLUG/booking" \
+  -H "Authorization: Bearer $EDIT_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"timezone":"Europe/Berlin","slot_minutes":30,"hours":{"mon":[["09:00","17:00"]],"tue":[["09:00","17:00"]],"wed":[["09:00","17:00"]],"thu":[["09:00","17:00"]],"fri":[["09:00","17:00"]]}}'
+```
+
+#### Read the settings of booking
+
+```sh
+curl -sS "https://bon5.co/v1/sites/$SLUG/booking" \
+  -H "Authorization: Bearer $EDIT_KEY"
+```
+
+### Book from an agent or a script
+
+These need no credential. Read the free times, set START to the start of one of them, and book it. Times are RFC 3339 with the offset of the zone of the site. The answer tells nothing of who booked a busy time. A time that was taken meanwhile is 409 slot_taken: read the free times again.
+
+#### Read the free and busy times
+
+```sh
+curl -sS "https://bon5.co/-/booking/$SLUG"
+```
+
+from and to choose other days than the next 7, at most 31.
+
+#### Book a time
+
+```sh
+curl -sS -X POST "https://bon5.co/-/booking/$SLUG" \
+  -H "Content-Type: application/json" \
+  -d "{\"start\":\"$START\",\"first_name\":\"Ann\"}"
+```
+
+### Read and cancel bookings
+
+Bookings come by start, from now on, 50 a page and at most 100. from and to, as YYYY-MM-DD, choose other days, and next_cursor goes to cursor. Set BOOKING_ID to the id of a booking to cancel it. Its time is free again. Nothing is sent to who booked, so tell your user to do that. Deleting a site or an account deletes its bookings too. An update of the site keeps them.
+
+#### List the bookings
+
+```sh
+curl -sS "https://bon5.co/v1/sites/$SLUG/bookings?limit=50" \
+  -H "Authorization: Bearer $EDIT_KEY"
+```
+
+#### Cancel a booking
+
+```sh
+curl -sS -X DELETE "https://bon5.co/v1/sites/$SLUG/bookings/$BOOKING_ID" \
+  -H "Authorization: Bearer $EDIT_KEY"
+```
+
+### What is free, and what Pro adds
+
+A free site opens the first 10 bookings of each calendar month (UTC). Later ones are accepted and take their time, locked: whoever books sees no difference, and your list shows only the time. bon5.co Pro opens them. With it there is no monthly limit within fair use, each new booking is mailed to the confirmed contact email of the site, and the booking page can be turned off. Send {"enabled":false} to turn it off. When bon5.co Pro ends, bookings that are open stay open and the page is on again.
+
 ## Accounts
 
 An account is optional. It lets one credential control many sites. Set BON5_USER and BON5_PASSWORD (12 to 256 characters). A lost password cannot be recovered without a registered key or a confirmed email address.
@@ -426,7 +501,7 @@ Set CLAIM_ID to claim_id and CODE to the code from the mail, within 10 minutes. 
 
 ## bon5.co Pro
 
-bon5.co Pro costs $5 a month or $50 a year (https://bon5.co/pricing). Bought by an account it covers every site of that account; bought with the edit_key of a site, with no account, it covers that one site. It gives: Keep sites out of Google and other search engines (noindex). Names of 3 or 4 characters. No “Published with bon5.co” bar on your pages. Views are still counted. Sites of up to 90 MB, all files together. One file is still at most 5 MB. More file types: fonts, audio, PDF, CSV, AVIF, WebAssembly, text, Markdown, XML, source maps and web app manifests. Analytics for each site: views and visitors by day, top pages, the websites visitors come from, countries and devices. Form entries with no monthly limit within fair use, and each new one mailed to the confirmed contact email of the site. A person pays on polar.sh; bon5.co never asks for a card. For an account, set TOKEN to its access token. To publish into the account, add -H "Authorization: Bearer $TOKEN" to a command under "Publish". A site published without an account can have Pro by itself, or be moved into the account first, as above.
+bon5.co Pro costs $5 a month or $50 a year (https://bon5.co/pricing). Bought by an account it covers every site of that account; bought with the edit_key of a site, with no account, it covers that one site. It gives: Keep sites out of Google and other search engines (noindex). Names of 3 or 4 characters. No “Published with bon5.co” bar on your pages. Views are still counted. Sites of up to 90 MB, all files together. One file is still at most 5 MB. More file types: fonts, audio, PDF, CSV, AVIF, WebAssembly, text, Markdown, XML, source maps and web app manifests. Analytics for each site: views and visitors by day, top pages, the websites visitors come from, countries and devices. Form entries with no monthly limit within fair use, and each new one mailed to the confirmed contact email of the site. Bookings with no monthly limit within fair use, each new one mailed to the confirmed contact email of the site, and the booking page of a site can be turned off. A person pays on polar.sh; bon5.co never asks for a card. For an account, set TOKEN to its access token. To publish into the account, add -H "Authorization: Bearer $TOKEN" to a command under "Publish". A site published without an account can have Pro by itself, or be moved into the account first, as above.
 
 ### Read the plan
 
