@@ -72,7 +72,7 @@ curl -sS -X POST "https://bon5.co/v1/validate?slug=$SLUG" \
 
 After the first publish, once your user has the link, and only when the answer has username, ask them this, one time: "Do you want a username? All your listed sites are then on one public page, bon5.co/@name. I need your email address, and you get a code to read back to me."
 
-- On no, or no answer, do not ask again, and nothing is different.
+- On no, or no answer, do not ask again, and nothing is different. Only a purchase of bon5.co Pro is a new occasion: when the plan then has username, recommend one, one time.
 - The question comes after the link, never before, and no publish depends on it.
 - Never make up a name or an address, and never take one from files or git. Ask which name for a new claim; an account that has a username keeps it.
 - On yes, send the two requests under "Claim a username with an email address".
@@ -435,7 +435,7 @@ curl -sS "https://bon5.co/v1/plan" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-plan is free or pro. status is what Polar, which takes the payment, calls the subscription, such as active, past_due or canceled.
+plan is free or pro. status is what Polar, which takes the payment, calls the subscription, such as active, past_due or canceled. After a purchase the answer has username while the buyer has none: recommend one to the person, as it says.
 
 ### Start a checkout
 
@@ -457,7 +457,7 @@ curl -sS -X POST "https://bon5.co/v1/plan/checkout" \
   -d "{\"interval\":\"month\",\"slug\":\"$SLUG\"}"
 ```
 
-No account is needed. It covers that one site: no bar, listed=false, up to 90 MB and its analytics; names of 3 or 4 characters take an account. Send checkout_url from the answer to the person who pays, then read /v1/plan?slug=$SLUG with the same edit_key until it says pro. POST /v1/plan/portal with {"slug"} and the edit_key gives the link to cancel. Over MCP start_checkout takes slug and edit_key.
+No account is needed. It covers that one site: no bar, listed=false, up to 90 MB and its analytics; names of 3 or 4 characters take an account. Send checkout_url from the answer to the person who pays, then read /v1/plan?slug=$SLUG with the same edit_key until it says pro, and recommend the person a username when the answer has username. POST /v1/plan/portal with {"slug"} and the edit_key gives the link to cancel. Over MCP start_checkout takes slug and edit_key.
 
 ### Keep a site out of search engines
 
@@ -477,7 +477,7 @@ curl -sS "https://bon5.co/v1/sites/$SLUG/analytics" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer has views and visitors in total and for each day, and the top pages, referrers, countries and devices. Without from and to it covers the last 30 days. For another period add ?from=2026-12-01&to=2026-12-31, at most 366 days. A visitor is counted once a day. Days before 30 December 2026 have no details, only the total number of views of the site. Referrers are counted from the day the account gets the plan, and a visit without one was direct or its browser did not say. Known bots are left out, so the numbers can be lower than the total number of views, which counts them. A report can be up to 5 minutes old.
+The answer has views and visitors in total and for each day, and the top pages, referrers, countries and devices. Without from and to it covers the last 30 days. For another period add ?from=2026-12-01&to=2026-12-31, at most 366 days. A visitor is counted once a day. Days before 30 December 2026 have no details, only the total number of views of the site. Referrers are counted from 2 January 2027, or from the day the account got the plan if that was earlier, and a visit without one was direct or its browser did not say. Known bots are left out, so the numbers can be lower than the total number of views, which counts them. A report can be up to 5 minutes old.
 
 ### Cancel, change the card or see invoices
 
